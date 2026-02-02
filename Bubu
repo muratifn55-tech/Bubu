@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Sevgililer Günü 💛</title>
+
+<style>
+body {
+  margin: 0;
+  background: #F9D423;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+/* Zarf */
+.envelope {
+  width: 340px;
+  height: 220px;
+  background: #f5deb3;
+  border-radius: 12px;
+  position: relative;
+  cursor: pointer;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 5;
+}
+
+.envelope::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  border-left: 170px solid transparent;
+  border-right: 170px solid transparent;
+  border-top: 110px solid #e0c68c;
+  transform-origin: top;
+  transition: transform 1s ease;
+}
+
+.envelope.open::before {
+  transform: rotateX(180deg);
+}
+
+/* Mektup */
+.letter {
+  position: absolute;
+  bottom: 10px;
+  width: 300px;
+  min-height: 180px;
+  background: #fff8dc;
+  border-radius: 18px;
+  padding: 25px 20px 45px;
+  text-align: center;
+  display: none;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.letter.show { display: block; }
+
+#text {
+  color: #333;
+  font-size: 1em;
+}
+
+button {
+  margin-top: 15px;
+  padding: 8px 22px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255,0,0,0.2);
+  cursor: pointer;
+}
+
+/* İmza */
+.signature {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.85;
+}
+.signature .heart {
+  color: #d94b4b;
+  font-size: 18px;
+  transform: rotate(-10deg);
+}
+.signature .names {
+  font-family: cursive;
+  font-size: 13px;
+  color: #444;
+  transform: rotate(-3deg);
+}
+
+/* Canvas */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="envelope" id="envelope">
+  <span>Dokun 💌</span>
+
+  <div class="letter" id="letter">
+    <div id="text">Seni seviyorum ama neden?</div>
+    <button id="btn">Dokun</button>
+
+    <div class="signature">
+      <span class="heart">❤</span>
+      <span class="names">Murat & Sema</span>
+    </div>
+  </div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+/* Yazılar */
+var texts = [
+  "Güzelliğinden dolayı mı?",
+  "Gözlerin?",
+  "Saçların?",
+  "Fiziğin?",
+  "İlgin?",
+  "Seni neden sevdiğimi söyleyemem. Ama her durumda yanında olmak istediğimi biliyorum. Seni çok seviyorum. Sevgililer günümüz kutlu olsun 💛 Ve son bir sürprizim var sevgilim…"
+];
+
+var index = 0, opened = false;
+var envelope = document.getElementById("envelope");
+var letter = document.getElementById("letter");
+var textEl = document.getElementById("text");
+var btn = document.getElementById("btn");
+
+/* Canvas */
+var canvas = document.getElementById("canvas");
+var ctx = canvas.getContext("2d");
+
+function resize(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+/* 🌷 TEK SEFERLİK LALELER */
+var tulips = [];
+for(let i=0;i<40;i++){
+  tulips.push({ x: Math.random()*canvas.width, y: -Math.random()*300, s:1+Math.random()*2 });
+}
+function drawTulips(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let done = true;
+  tulips.forEach(t=>{
+    if(t.y < canvas.height){
+      t.y += t.s; done = false;
+      ctx.fillStyle="red";
+      ctx.beginPath();
+      ctx.moveTo(t.x,t.y);
+      ctx.lineTo(t.x-6,t.y+12);
+      ctx.lineTo(t.x+6,t.y+12);
+      ctx.closePath();
+      ctx.fill();
+    }
+  });
+  if(!done) requestAnimationFrame(drawTulips);
+}
+drawTulips();
+
+/* ❤️❤️ İKİ KALBİN BİRLEŞMESİ */
+var particles = [];
+var showNames = false;
+
+function createHeart(offsetX){
+  for(let t=0;t<Math.PI*2;t+=0.15){
+    let x = 16*Math.pow(Math.sin(t),3);
+    let y = 13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+    particles.push({
+      x: canvas.width/2 + offsetX,
+      y: canvas.height/3,
+      vx: x*0.35 - offsetX*0.02,
+      vy: -y*0.35,
+      life: 90
+    });
+  }
+}
+
+function startDoubleHeart(){
+  createHeart(-120); // Murat
+  createHeart(120);  // Sema
+  setTimeout(()=>showNames=true,1200);
+  animateHearts();
+}
+
+function animateHearts(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.life--;
+    ctx.fillStyle="red";
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,2.5,0,Math.PI*2);
+    ctx.fill();
+  });
+  particles = particles.filter(p=>p.life>0);
+
+  if(showNames){
+    ctx.fillStyle="white";
+    ctx.font="28px cursive";
+    ctx.textAlign="center";
+    ctx.fillText("Murat ❤️ Sema", canvas.width/2, canvas.height/3);
+  }
+
+  if(particles.length>0) requestAnimationFrame(animateHearts);
+}
+
+/* Etkileşim */
+envelope.onclick = ()=>{
+  if(!opened){
+    envelope.classList.add("open");
+    letter.classList.add("show");
+    opened=true;
+  }
+};
+
+btn.onclick = ()=>{
+  if(index < texts.length){
+    textEl.innerText = texts[index++];
+  } else {
+    btn.style.display="none";
+    startDoubleHeart();
+    setTimeout(()=>{
+      textEl.innerText="Kameranı aç ve balkona çık sevgilim 🎆💛";
+    },4000);
+  }
+};
+</script>
+
+</body>
+</html>
